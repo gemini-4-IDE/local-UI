@@ -12,6 +12,7 @@ Supports multi-turn agentic sessions with **Argon**, **Carbon**, and **Hydrogen*
 |---|---|---|
 | `gemini-4-argon` | Gemini 4 Argon | Frontier Coding |
 | `gemini-4-carbon` | Gemini 4 Carbon | Deep Reasoning |
+| `gemini-4-neon` | Gemini 4 Neon | Price-Performance Frontier |
 | `gemini-4-hydrogen` | Gemini 4 Hydrogen | Fast Workhorse |
 
 Thinking levels: `minimal` · `low` · `medium` · `high` · `extra_high` (model-dependent).
