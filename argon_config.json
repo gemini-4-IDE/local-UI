@@ -1,0 +1,112 @@
+{
+  "workspace_dir": null,
+  "workspace_name": null,
+  "host": "127.0.0.1",
+  "port": 8000,
+  "ui": "dist",
+  "open_browser": true,
+  "vertex": true,
+  "project": "my-google-cloud-project",
+  "location": "global",
+  "api_key": null,
+  "default_model": "gemini-4-argon",
+  "models": [
+    {
+      "id": "gemini-4-argon",
+      "short": "Argon",
+      "label": "Gemini 4 Argon",
+      "tagline": "Frontier Coding",
+      "aliases": [
+        "argon",
+        "gemini-4-argon"
+      ],
+      "thinking_levels": [
+        "low",
+        "medium",
+        "high"
+      ]
+    },
+    {
+      "id": "gemini-4-carbon",
+      "short": "Carbon",
+      "label": "Gemini 4 Carbon",
+      "tagline": "Deep Reasoning",
+      "aliases": [
+        "carbon",
+        "gemini-4-carbon"
+      ],
+      "thinking_levels": [
+        "low",
+        "medium",
+        "high"
+      ]
+    },
+    {
+      "id": "gemini-4-hydrogen",
+      "short": "Hydrogen",
+      "label": "Gemini 4 Hydrogen",
+      "tagline": "Fast Workhorse",
+      "aliases": [
+        "hydrogen",
+        "gemini-4-hydrogen"
+      ],
+      "thinking_levels": [
+        "low",
+        "medium",
+        "high",
+        "extra_high"
+      ]
+    },
+    {
+      "id": "gemini-4-neon",
+      "short": "Neon",
+      "label": "Gemini 4 Neon",
+      "tagline": "Price-Performance Frontier",
+      "aliases": [
+        "neon",
+        "gemini-4-neon"
+      ],
+      "thinking_levels": [
+        "low",
+        "medium",
+        "high",
+        "extra_high"
+      ]
+    }
+  ],
+  "default_thinking_level": "high",
+  "thinking_levels": [
+    {
+      "id": "minimal",
+      "short": "Min",
+      "label": "Minimal"
+    },
+    {
+      "id": "low",
+      "short": "Low",
+      "label": "Low"
+    },
+    {
+      "id": "medium",
+      "short": "Med",
+      "label": "Medium"
+    },
+    {
+      "id": "high",
+      "short": "High",
+      "label": "High"
+    },
+    {
+      "id": "extra_high",
+      "short": "XHigh",
+      "label": "Extra High"
+    }
+  ],
+  "compaction_tokens": 90000,
+  "max_tool_output_tokens": 12000,
+  "max_goal_audits": 4,
+  "max_api_retries": 6,
+  "max_output_retries": 4,
+  "max_subagent_depth": 2,
+  "system_instruction_sections": []
+}

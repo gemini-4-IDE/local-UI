@@ -13,7 +13,6 @@ venv/
 Downloads/
 
 # Google Cloud credentials
-*.json
 application_default_credentials.json
 
 # OS
