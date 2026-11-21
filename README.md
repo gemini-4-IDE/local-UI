@@ -1,97 +1,103 @@
-# Antigravity IDE — Argon
+# Gemini 4 — Argon IDE
 
-Interfaccia web locale per agenti AI con inferenza Gemini su Vertex AI.
+A lightweight, self-hosted web IDE for the **Gemini 4** model family, built on the [Google Antigravity SDK](https://pypi.org/project/google-antigravity/).
 
-Gemini 4 Neon è selezionabile come `gemini-4-neon`, anche con una lista
-`models` locale configurata prima di questo aggiornamento. Supporta Low,
-Medium, High e XHigh nelle interfacce React e classica. La stima Neon usa
-le tariffe standard Global del 19 novembre 2026, in USD per milione di token,
-pari a 3,00 per l'input, 0,15 per l'input in cache e 15,00 per output e
-ragionamento. Per le altre regioni il listino differisce.
+Supports multi-turn agentic sessions with **Argon**, **Carbon**, and **Hydrogen** models, configurable thinking levels, context compaction, and a built-in KaTeX-rendered chat UI.
 
-Google indica che l'accesso Neon su Vertex AI è riservato a clienti enterprise
-verificati nelle regioni supportate. L'abilitazione dipende dal progetto Cloud.
-[Scheda Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon)
-e [prezzi Google Cloud](https://cloud.google.com/model-garden/pricing).
+---
 
-## Avvio su Windows
+## Models
 
-Usa Python 3.14 e Google Cloud CLI. Ti serve un progetto Google Cloud con
-fatturazione e Vertex AI attivi e un account autorizzato a usare i modelli.
-Apri PowerShell nella cartella del repository.
+| Model | Label | Tagline |
+|---|---|---|
+| `gemini-4-argon` | Gemini 4 Argon | Frontier Coding |
+| `gemini-4-carbon` | Gemini 4 Carbon | Deep Reasoning |
+| `gemini-4-hydrogen` | Gemini 4 Hydrogen | Fast Workhorse |
 
-```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-gcloud auth application-default login
-$env:GOOGLE_CLOUD_PROJECT = 'ID-DEL-TUO-PROGETTO'
-.\.venv\Scripts\python.exe web_argon.py
+Thinking levels: `minimal` · `low` · `medium` · `high` · `extra_high` (model-dependent).
+
+---
+
+## Requirements
+
+- Python 3.11+
+- A Google Cloud project with Vertex AI enabled and access to the Gemini 4 model family
+- [Application Default Credentials](https://cloud.google.com/docs/authentication/application-default-credentials) configured (`gcloud auth application-default login`)
+
+```bash
+pip install -r requirements.txt
 ```
 
-Apri l'indirizzo locale stampato nel terminale. Se la porta 8000 è occupata, Argon ne usa un'altra.
-
-Puoi anche salvare l'ID in `argon_config.json` con
-`{"project": "ID-DEL-TUO-PROGETTO", "location": "global"}`. Git ignora questo
-file locale. L'agente, la dettatura
-e il contatore usano la stessa configurazione di progetto. Puoi scegliere il
-modello per la dettatura con `$env:ARGON_TRANSCRIPTION_MODEL`.
-
-## Repository e cronologia
-
-```powershell
-git clone https://github.com/OWNER/REPO.git C:\Dev\REPO
-$env:ARGON_WORKSPACE = 'C:\Dev\REPO'
-.\.venv\Scripts\python.exe web_argon.py
+**Dependencies** (`requirements.txt`):
+```
+google-antigravity==0.1.23
+google-cloud-aiplatform==2.9.0
+google-auth==2.62.2
+google-genai==2.34.0
 ```
 
-Per un repository già clonato, imposta direttamente il percorso della sua
-cartella. L'agente usa quella cartella e scrive la cronologia in
-`.ag_sessions` al suo interno. Per riprendere una cronologia esistente,
-copia la tua cartella `.ag_sessions` nel workspace scelto prima dell'avvio.
-Escludi `.ag_sessions/` dal controllo versione del repository.
+---
 
-I tool di lettura, creazione e modifica file dell'SDK sono limitati al
-workspace. Il tool terminale può ancora eseguire comandi con i permessi
-dell'utente Windows. Il codice inviato al modello e l'audio della dettatura
-vengono elaborati da Google Cloud.
+## Configuration
 
-## Costi
+Edit `argon_config.json` before first run:
 
-Il monitoraggio della branch cost-tracking calcola input, cache, ragionamento
-e output per risposta e sessione. Il pulsante dei costi nella UI React e il
-riepilogo nella UI classica mostrano le stime fornite dal backend.
-La conversione EUR usa il cambio indicativo USD/EUR di 0,92.
+```json
+{
+  "project": "my-google-cloud-project",
+  "location": "global",
+  "vertex": true,
+  "workspace_dir": null,
+  "default_model": "gemini-4-argon",
+  "default_thinking_level": "high"
+}
+```
 
-Le tariffe Neon corrispondono al listino standard Global del 19 novembre
-2026. Le tariffe degli altri modelli sono quelle della branch cost-tracking.
-Sconti, altre regioni e servizi aggiuntivi possono produrre differenze rispetto
-alla fatturazione Google Cloud.
+| Key | Description |
+|---|---|
+| `project` | Your Google Cloud project ID |
+| `location` | Vertex AI location (e.g. `global`, `us-central1`) |
+| `workspace_dir` | Optional path the agent can read/write; `null` to disable |
+| `default_model` | Model alias used when none is specified |
+| `default_thinking_level` | `low` / `medium` / `high` / `extra_high` |
+| `compaction_tokens` | Token threshold before context is compacted (default: `90000`) |
+| `port` | Local server port (default: `8000`) |
 
-## Frontend
+---
 
-Il pulsante **Anteprime** apre il pannello laterale nelle interfacce React
-e classica. **Video locali** elenca i render MP4, WebM e Ogg del workspace.
-Il player supporta pausa, avanzamento e schermo intero. Dopo un nuovo render,
-premi **Aggiorna**. I link a video e immagini della chat aprono lo stesso pannello.
-**Stili Lemo-Opuscar** apre la galleria ufficiale online.
+## Running
 
-`frontend_dist/` contiene la build React che il server usa all'avvio.
-Questa copia include la build già pronta. Lo ZIP di partenza conteneva la build
-e la UI HTML separata, ma non il progetto React necessario a rigenerarla.
+```bash
+python web_argon.py
+```
 
-## Correzioni incluse
+The server starts at `http://127.0.0.1:8000` and opens a browser tab automatically (`open_browser: true`).
 
-- Controllo dei percorsi statici, Host e Origin delle richieste locali.
-- Gestione di una sola chat o modifica di sessione alla volta.
-- Stop, disconnessione e salvataggio della risposta parziale.
-- Errori del server mostrati dalla UI.
-- Ultimo dato di consumo valido conservato su disco.
-- Cronologia e nomi delle chat salvati con sostituzione atomica.
-- Porta libera scelta automaticamente e allegati con nomi univoci.
-- UI collegata all'handoff reale e inizializzata con cronologia vuota.
-- Rimosso il comportamento che simulava una risposta quando il backend era assente.
+---
 
-Verificati sintassi Python/JavaScript, route HTTP, concorrenza, stop,
-cronologia e cache crediti con risposte cloud simulate. Verificata nel browser
-la UI quando la telemetria è assente. La verifica end-to-end con ADC,
-inferenza Vertex AI e microfono resta da eseguire sul tuo account.
+## Project Structure
+
+```
+├── web_argon.py          # FastAPI server + WebSocket handler
+├── argon_core.py         # Agent session management, compaction, tool routing
+├── argon_preview.py      # Artifact / preview rendering helpers
+├── argon_ui.html         # Main chat UI (served directly)
+├── argon_ui.js           # UI logic
+├── argon_config.json     # Configuration (edit before running)
+├── requirements.txt
+└── frontend_dist/        # Pre-built assets (KaTeX fonts, CSS, JS bundles)
+```
+
+---
+
+## Notes
+
+- Sessions are stored locally as SQLite databases in `.ag_sessions/`. This directory is excluded from version control.
+- The IDE supports **context compaction** — when the token count approaches `compaction_tokens`, the session history is summarized automatically to prevent hitting model limits.
+- `workspace_dir: null` disables filesystem tool access for the agent. Set it to an absolute path to give the agent read/write access to that directory.
+
+---
+
+## License
+
+Private — internal use only.
