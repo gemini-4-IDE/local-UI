@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+*.egg-info/
+
+# Sessioni e dati locali Argon
+.ag_sessions/
+
+# Downloads
+Downloads/
+
+# Google Cloud credentials
+*.json
+application_default_credentials.json
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+

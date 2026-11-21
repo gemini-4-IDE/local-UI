@@ -1,0 +1,4 @@
+google-antigravity==0.1.23
+google-cloud-aiplatform==2.9.0
+google-auth==2.62.2
+google-genai==2.34.0

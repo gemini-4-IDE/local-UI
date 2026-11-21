@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Antigravity IDE — Gemini 4 Argon (PK_MAIN)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+  :root {
+    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    background-color: #090C10;
+    color: #E6EDF3;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  code, pre, .font-mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+  .tabular-nums { font-variant-numeric: tabular-nums; }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(139, 148, 158, 0.18); border-radius: 9999px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(139, 148, 158, 0.36); }
+
+  /* --- Clean Markdown & Response Typography --- */
+  .argon-markdown {
+    font-size: 14px;
+    line-height: 1.68;
+    color: #E6EDF3;
+    letter-spacing: -0.005em;
+  }
+  .argon-markdown > *:first-child { margin-top: 0 !important; }
+  .argon-markdown > *:last-child { margin-bottom: 0 !important; }
+  .argon-markdown h1, .argon-markdown h2, .argon-markdown h3, .argon-markdown h4 {
+    color: #F0F6FC;
+    font-weight: 600;
+    margin-top: 1.15em;
+    margin-bottom: 0.45em;
+    letter-spacing: -0.015em;
+  }
+  .argon-markdown h1 { font-size: 1.2rem; border-bottom: 1px solid rgba(48, 54, 61, 0.65); padding-bottom: 0.35rem; }
+  .argon-markdown h2 { font-size: 1.06rem; }
+  .argon-markdown h3 { font-size: 0.96rem; color: #79C0FF; }
+  .argon-markdown p { margin-top: 0.5em; margin-bottom: 0.65em; }
+  .argon-markdown ul, .argon-markdown ol { padding-left: 1.35rem; margin: 0.5em 0; }
+  .argon-markdown ul { list-style-type: disc; }
+  .argon-markdown ol { list-style-type: decimal; }
+  .argon-markdown li { margin: 0.25em 0; }
+  .argon-markdown blockquote {
+    border-left: 2px solid #388BFD;
+    padding-left: 12px;
+    color: #8B949E;
+    margin: 10px 0;
+  }
+  .argon-markdown code:not(pre code) {
+    background: rgba(56, 139, 253, 0.1);
+    border: 1px solid rgba(56, 139, 253, 0.2);
+    color: #79C0FF;
+    padding: 0.12rem 0.36rem;
+    border-radius: 4px;
+    font-size: 12.2px;
+  }
+  .argon-markdown pre {
+    position: relative;
+    background: #07090D;
+    border: 1px solid #1F242C;
+    border-radius: 8px;
+    padding: 13px 15px;
+    margin: 10px 0;
+    overflow-x: auto;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.02);
+  }
+  .argon-markdown pre code { font-size: 12.2px; line-height: 1.55; background: transparent; padding: 0; border: none; }
+  .argon-markdown table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 12px 0;
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .argon-markdown th, .argon-markdown td { border: 1px solid #21262D; padding: 7px 11px; text-align: left; }
+  .argon-markdown th { background: #11161F; color: #79C0FF; font-weight: 600; }
+  .argon-markdown tr:nth-child(even) td { background: rgba(17, 22, 31, 0.35); }
+
+  .copy-code-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(22, 27, 34, 0.85);
+    backdrop-filter: blur(4px);
+    color: #8B949E;
+    border: 1px solid #30363D;
+    border-radius: 5px;
+    padding: 2.5px 8px;
+    font-size: 10.5px;
+    font-family: var(--font-mono);
+    cursor: pointer;
+    opacity: 0.75;
+    transition: opacity 150ms ease, background-color 150ms ease, color 150ms ease, border-color 150ms ease, transform 120ms ease;
+  }
+  .argon-markdown pre:hover .copy-code-btn { opacity: 1; }
+  .copy-code-btn:hover { background: #21262D; color: #F0F6FC; border-color: #484F58; }
+  .copy-code-btn:active { transform: scale(0.95); }
+
+  /* --- 1.1 Smooth Accordion Transitions & Rotating Chevrons --- */
+  .accordion-grid {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows 250ms var(--ease-spring), opacity 200ms ease;
+  }
+  .accordion-grid.open {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+  .accordion-inner {
+    overflow: hidden;
+    min-height: 0;
+  }
+  .chevron-rot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 220ms var(--ease-spring), color 150ms ease;
+  }
+  .chevron-rot.open {
+    transform: rotate(90deg);
+    color: #E6EDF3;
+  }
+
+  /* --- 1.2 Live Shimmer, Turn Aura & Pulse Indicator on Active Tool & Reasoning Cards --- */
+  @keyframes argonShimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+  @keyframes argonPulseGlow {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(56, 139, 253, 0.16); }
+    50% { box-shadow: 0 0 14px 1px rgba(56, 139, 253, 0.24); }
+  }
+  @keyframes argonSpin {
+    to { transform: rotate(360deg); }
+  }
+  @keyframes argonTopBarFlow {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 200% 50%; }
+  }
+  @keyframes argonCompleteSettled {
+    0% { border-color: rgba(63, 185, 80, 0.55); box-shadow: 0 0 16px -4px rgba(63, 185, 80, 0.25); }
+    100% { border-color: #1F242C; box-shadow: none; }
+  }
+
+  .bot-turn-card {
+    position: relative;
+    overflow: hidden;
+    transition: border-color 280ms ease, box-shadow 280ms ease, background-color 240ms ease;
+  }
+  .bot-turn-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent 0%, #388BFD 25%, #79C0FF 50%, #388BFD 75%, transparent 100%);
+    background-size: 200% 100%;
+    opacity: 0;
+    transition: opacity 250ms ease;
+    pointer-events: none;
+  }
+  .bot-turn-card.turn-streaming {
+    border-color: rgba(56, 139, 253, 0.42);
+    box-shadow: 0 8px 30px -10px rgba(0, 0, 0, 0.55), 0 0 22px -10px rgba(56, 139, 253, 0.25);
+  }
+  .bot-turn-card.turn-streaming::before {
+    opacity: 1;
+    animation: argonTopBarFlow 2.2s linear infinite;
+  }
+  .bot-turn-card.turn-settled {
+    animation: argonCompleteSettled 900ms var(--ease-out-expo) forwards;
+  }
+
+  /* Vertical Trajectory Spine */
+  .trajectory-steps {
+    position: relative;
+  }
+  .trajectory-steps:not(:empty)::before {
+    content: '';
+    position: absolute;
+    left: 19px;
+    top: 12px;
+    bottom: 12px;
+    width: 1px;
+    background: linear-gradient(180deg, rgba(56, 139, 253, 0.28) 0%, rgba(48, 54, 61, 0.45) 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .trajectory-steps > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .step-card.running {
+    background: linear-gradient(90deg, #0D131F 0%, #131D31 50%, #0D131F 100%);
+    background-size: 200% 100%;
+    animation: argonShimmer 2.2s linear infinite, argonPulseGlow 2s ease-in-out infinite;
+    border-color: rgba(56, 139, 253, 0.6) !important;
+  }
+  .thought-step-card.thinking-active,
+  .thinking-card.thinking-active {
+    background: linear-gradient(90deg, #0B101B 0%, #11192B 50%, #0B101B 100%);
+    background-size: 200% 100%;
+    border-color: rgba(56, 139, 253, 0.55) !important;
+    animation: argonShimmer 2.8s linear infinite, argonPulseGlow 2.2s ease-in-out infinite;
+  }
+  .thought-step-card.thinking-active .thinking-icon-box,
+  .thinking-card.thinking-active .thinking-icon-box {
+    background-color: rgba(31, 111, 235, 0.24);
+    color: #58A6FF;
+    box-shadow: 0 0 10px rgba(88, 166, 255, 0.3);
+  }
+  .status-spinner {
+    width: 10px;
+    height: 10px;
+    border: 1.75px solid rgba(88, 166, 255, 0.28);
+    border-top-color: #58A6FF;
+    border-radius: 9999px;
+    display: inline-block;
+    animation: argonSpin 0.7s linear infinite;
+  }
+
+  /* --- 1.3 Staggered Entrance & Incremental Response Block Reveal --- */
+  @keyframes argonSlideFadeIn {
+    0% { opacity: 0; transform: translateY(6px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes argonBlockReveal {
+    0% { opacity: 0; transform: translateY(4px); filter: blur(1px); }
+    100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+  }
+  @keyframes argonStatusPop {
+    0% { transform: scale(0.86); opacity: 0.5; }
+    60% { transform: scale(1.06); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .animate-enter {
+    animation: argonSlideFadeIn 220ms var(--ease-spring) both;
+  }
+  .stream-block-enter {
+    animation: argonBlockReveal 240ms var(--ease-spring) both;
+  }
+  .status-pop {
+    animation: argonStatusPop 220ms var(--ease-spring) both;
+  }
+
+  /* Answer Response Section Reveal */
+  .answer-section-wrap {
+    transition: opacity 240ms ease, transform 240ms var(--ease-spring);
+  }
+  .answer-body:not(:empty) {
+    padding-top: 2px;
+  }
+
+  /* --- 1.4 Fluid Glowing Streaming Cursor --- */
+  @keyframes argonCursorPulse {
+    0%, 100% { opacity: 1; transform: scaleY(1); box-shadow: 0 0 8px rgba(88, 166, 255, 0.75); }
+    50% { opacity: 0.28; transform: scaleY(0.92); box-shadow: 0 0 2px rgba(88, 166, 255, 0.2); }
+  }
+  .argon-markdown.streaming > *:last-child::after,
+  .argon-markdown.streaming:empty::after {
+    content: '';
+    display: inline-block;
+    width: 7px;
+    height: 1.05em;
+    margin-left: 4px;
+    background: #58A6FF;
+    border-radius: 2px;
+    animation: argonCursorPulse 0.95s ease-in-out infinite;
+    vertical-align: text-bottom;
+  }
+
+  /* --- 1.5 Animated Modals & Floating Buttons --- */
+  .modal-backdrop {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 200ms var(--ease-out-expo);
+  }
+  .modal-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .modal-card {
+    transform: scale(0.96) translateY(8px);
+    opacity: 0;
+    transition: transform 220ms var(--ease-spring), opacity 180ms var(--ease-out-expo);
+  }
+  .modal-backdrop.open .modal-card {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+  .floating-pill {
+    opacity: 0;
+    transform: translateY(10px) scale(0.95);
+    pointer-events: none;
+    transition: opacity 180ms ease, transform 200ms var(--ease-spring);
+  }
+  .floating-pill.visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+  }
+
+  /* --- 2.2 Clickable File Links & In-App Code Viewer --- */
+  .argon-markdown a.workspace-file-link {
+    color: #79C0FF;
+    background: rgba(56, 139, 253, 0.1);
+    border: 1px solid rgba(56, 139, 253, 0.26);
+    border-radius: 4px;
+    padding: 0.06rem 0.36rem;
+    font-family: var(--font-mono);
+    font-size: 12.2px;
+    text-decoration: none;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 120ms ease;
+    cursor: pointer;
+    display: inline-block;
+  }
+  .argon-markdown a.workspace-file-link:hover {
+    background: rgba(56, 139, 253, 0.22);
+    border-color: rgba(88, 166, 255, 0.55);
+    color: #F0F6FC;
+    transform: translateY(-0.5px);
+  }
+  .file-chip-btn {
+    cursor: pointer;
+    border-radius: 4px;
+    padding: 1px 5px;
+    transition: background-color 140ms ease, color 140ms ease;
+  }
+  .file-chip-btn:hover {
+    background: rgba(56, 139, 253, 0.16);
+    color: #FFFFFF;
+  }
+  .code-viewer-line {
+    display: flex;
+    padding: 0 12px;
+    line-height: 1.55;
+    font-size: 12px;
+  }
+  .code-viewer-line.highlight-line {
+    background: rgba(56, 139, 253, 0.16);
+    box-shadow: inset 3px 0 0 #58A6FF;
+  }
+  .code-viewer-ln {
+    width: 46px;
+    flex-shrink: 0;
+    user-select: none;
+    text-align: right;
+    padding-right: 14px;
+    color: #6E7681;
+  }
+  .code-viewer-text {
+    flex: 1;
+    white-space: pre;
+    color: #E6EDF3;
+  }
+
+  /* Subtle hover lift for slash pills */
+  .slash-pill {
+    transition: transform 150ms var(--ease-spring), background-color 150ms ease, border-color 150ms ease;
+  }
+  .slash-pill:hover {
+    transform: translateY(-1px);
+  }
+  .slash-pill:active {
+    transform: translateY(0) scale(0.98);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+<link rel="stylesheet" href="/assets/argon-preview.css">
+<script type="module" src="/assets/argon-preview.js"></script>
+</head>
+<body class="bg-[#090C10] text-[#E6EDF3] antialiased selection:bg-[#388BFD]/30 selection:text-white">
+<div class="relative flex h-screen w-screen overflow-hidden">
+
+  <!-- Full-Window Drag-and-Drop Overlay -->
+  <div id="drop-overlay" class="modal-backdrop fixed inset-3 z-50 rounded-xl bg-[#090C10]/90 border-2 border-dashed border-[#388BFD] flex flex-col items-center justify-center pointer-events-none shadow-2xl">
+    <i data-lucide="paperclip" class="w-8 h-8 text-[#58A6FF] mb-2 animate-bounce"></i>
+    <p class="text-base font-semibold text-[#F0F6FC]">Drop files, charts, CSVs, or screenshots to attach to Argon</p>
+    <p class="text-xs text-[#8B949E] font-mono mt-1">Saved to .ag_sessions/uploads for direct Python &amp; multimodal inspection</p>
+  </div>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="hidden fixed inset-0 z-30 bg-black/60 backdrop-blur-[1px] lg:hidden"></div>
+
+  <!-- Left Collapsible Antigravity IDE Sidebar -->
+  <aside id="sidebar" aria-label="Workspace Sessions and Handoff Sidebar" class="fixed inset-y-0 left-0 z-40 lg:static w-72 border-r border-[#1F242C] bg-[#0D1117] flex flex-col shrink-0 transition-all duration-200 ease-out overflow-hidden shadow-2xl lg:shadow-none">
+    <div class="h-13 px-3.5 py-3 border-b border-[#1F242C] flex items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-6 h-6 rounded-md bg-[#1F6FEB]/20 border border-[#388BFD]/40 flex items-center justify-center text-[#58A6FF] font-mono text-xs font-bold shrink-0">AG</div>
+        <span class="font-semibold text-sm text-[#F0F6FC] tracking-tight whitespace-nowrap">Antigravity IDE</span>
+      </div>
+      <div class="flex items-center gap-1 shrink-0">
+        <button type="button" onclick="loadSessions(true)" title="Refresh sessions list" class="p-1.5 rounded text-[#8B949E] hover:text-[#F0F6FC] hover:bg-[#161B22] transition-colors cursor-pointer">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+        </button>
+        <button type="button" onclick="toggleSidebar(false)" title="Collapse sidebar" class="p-1.5 rounded text-[#8B949E] hover:text-[#F0F6FC] hover:bg-[#161B22] transition-colors cursor-pointer">
+          <i data-lucide="panel-left-close" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="p-3 space-y-2 border-b border-[#1F242C]/80 shrink-0">
+      <button type="button" id="btn-new-session" onclick="resetSession()" class="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-md text-xs font-semibold text-white bg-[#1F6FEB] hover:bg-[#388BFD] disabled:opacity-50 transition-all cursor-pointer whitespace-nowrap shadow-xs">
+        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+        <span>New Session</span>
+      </button>
+      <div class="relative">
+        <i data-lucide="search" class="w-3.5 h-3.5 text-[#8B949E] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+        <input type="text" id="session-search" oninput="renderSessionsList()" placeholder="Filter sessions..." class="w-full bg-[#080A0F] text-xs text-[#E6EDF3] placeholder-[#6E7681] border border-[#21262D] focus:border-[#388BFD] rounded-md pl-8 pr-2.5 py-1.5 focus:outline-none transition-colors">
+      </div>
+    </div>
+
+    <div class="flex-1 overflow-y-auto px-2 py-2 space-y-1">
+      <div class="px-2 py-1 text-[11px] font-medium text-[#8B949E] flex items-center justify-between">
+        <span>Saved Trajectories</span>
+        <span id="session-count" class="font-mono tabular-nums">0</span>
+      </div>
+      <div id="session-list" class="space-y-1"></div>
+    </div>
+
+    <!-- Session Files Touched Summary in Sidebar -->
+    <div id="sidebar-files-touched-wrap" class="hidden px-3 py-2.5 border-t border-[#1F242C] bg-[#0A0D13] shrink-0">
+      <div class="text-[11px] font-semibold text-[#8B949E] mb-1.5">Session Files Touched</div>
+      <div id="sidebar-files-touched" class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11.5px]"></div>
+    </div>
+
+    <!-- Workspace Handoff (handoff.md) Status Card -->
+    <div class="p-3 m-2.5 rounded-lg bg-[#11161F]/90 border border-[#21262D] space-y-2.5 shrink-0">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 text-xs font-semibold text-[#F0F6FC]">
+          <i data-lucide="file-text" class="w-3.5 h-3.5 text-[#58A6FF]"></i>
+          <span>handoff.md</span>
+        </div>
+        <span id="handoff-badge" class="text-[11px] font-mono tabular-nums text-[#8B949E]">Checking...</span>
+      </div>
+
+      <label class="flex items-center gap-2 text-xs text-[#C9D1D9] cursor-pointer select-none">
+        <input type="checkbox" id="attach-handoff" class="rounded border-[#30363D] bg-[#080A0F] accent-[#1F6FEB] cursor-pointer">
+        <span class="truncate">Attach to next message only</span>
+      </label>
+
+      <div class="grid grid-cols-2 gap-1.5 pt-0.5">
+        <button type="button" onclick="openHandoffModal()" class="px-2.5 py-1.5 rounded text-[11px] font-medium text-[#C9D1D9] bg-[#161B22] hover:bg-[#21262D] border border-[#30363D] transition-colors cursor-pointer whitespace-nowrap">
+          View / Edit
+        </button>
+        <button type="button" id="btn-send-handoff" onclick="sendHandoffNow()" class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded text-[11px] font-semibold text-[#79C0FF] bg-[#1F6FEB]/20 hover:bg-[#1F6FEB]/30 border border-[#388BFD]/40 transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap">
+          <i data-lucide="rocket" class="w-3 h-3"></i>
+          <span>Resume Turn 1</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Workspace Area -->
+  <div class="flex-1 flex flex-col min-w-0 h-screen bg-[#090C10]">
+    <!-- Top Telemetry Header -->
+    <header class="h-13 px-3.5 sm:px-5 py-2.5 bg-[#0D1117]/95 backdrop-blur-md border-b border-[#1F242C] flex items-center justify-between gap-3 shrink-0 z-20">
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="btn-expand-sidebar" onclick="toggleSidebar(true)" title="Expand sidebar" class="hidden p-1.5 rounded text-[#8B949E] hover:text-[#F0F6FC] hover:bg-[#161B22] transition-colors cursor-pointer shrink-0">
+          <i data-lucide="panel-left-open" class="w-4 h-4"></i>
+        </button>
+        <div class="flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="folder-git-2" class="w-4 h-4 text-[#58A6FF] shrink-0"></i>
+          <span class="font-semibold text-sm text-[#F0F6FC] shrink-0">PK_MAIN</span>
+          <span class="text-[#484F58] shrink-0">/</span>
+          <span id="session-info" class="font-mono text-xs text-[#8B949E] shrink-0">Loading...</span>
+        </div>
+      </div>
+
+      <div class="hidden md:flex items-center gap-3 xl:gap-4 min-w-0 overflow-hidden">
+        <div class="flex items-center gap-1.5 shrink-0">
+          <i data-lucide="cpu" class="w-3.5 h-3.5 text-[#8B949E]"></i>
+          <span class="text-xs text-[#8B949E]">Model:</span>
+          <div id="model-group" class="inline-flex p-0.5 rounded-md bg-[#080A0F] border border-[#21262D]">
+            <button type="button" data-model="gemini-4-argon" onclick="changeModel('gemini-4-argon')" title="Gemini 4 Argon (Frontier Model)" class="model-btn px-2.5 py-0.5 rounded text-xs font-medium bg-[#1F6FEB] text-white transition-all cursor-pointer">Argon</button>
+            <button type="button" data-model="gemini-4-carbon" onclick="changeModel('gemini-4-carbon')" title="Gemini 4 Carbon (Deep Reasoning Frontier Model)" class="model-btn px-2.5 py-0.5 rounded text-xs font-medium text-[#8B949E] hover:text-[#F0F6FC] transition-all cursor-pointer">Carbon</button>
+            <button type="button" data-model="gemini-4-hydrogen" onclick="changeModel('gemini-4-hydrogen')" title="Gemini 4 Hydrogen (High-Efficiency Workhorse Model)" class="model-btn px-2.5 py-0.5 rounded text-xs font-medium text-[#8B949E] hover:text-[#F0F6FC] transition-all cursor-pointer">Hydrogen</button>
+            <button type="button" data-model="gemini-4-neon" onclick="changeModel('gemini-4-neon')" title="Gemini 4 Neon" class="model-btn px-2.5 py-0.5 rounded text-xs font-medium text-[#8B949E] hover:text-[#F0F6FC] transition-all cursor-pointer">Neon</button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-[#8B949E]"></i>
+          <span class="text-xs text-[#8B949E]">Thinking:</span>
+          <div id="thinking-group" class="inline-flex p-0.5 rounded-md bg-[#080A0F] border border-[#21262D]">
+            <button type="button" data-level="minimal" onclick="changeThinkingLevel('minimal')" title="Minimal thinking" class="thinking-btn px-2 py-0.5 rounded text-xs font-medium text-[#8B949E] hover:text-[#F0F6FC] transition-all cursor-pointer hidden">Min</button>
+            <button type="button" data-level="low" onclick="changeThinkingLevel('low')" title="Low thinking" class="thinking-btn px-2 py-0.5 rounded text-xs font-medium text-[#8B949E] hover:text-[#F0F6FC] transition-all cursor-pointer">Low</button>
+            <button type="button" data-level="medium" onclick="changeThinkingLevel('medium')" title="Medium thinking" class="thinking-btn px-2 py-0.5 rounded text-xs font-medium text-[#8B949E] hover:text-[#F0F6FC] transition-all cursor-pointer">Medium</button>
+            <button type="button" data-level="high" onclick="changeThinkingLevel('high')" title="High thinking" class="thinking-btn px-2 py-0.5 rounded text-xs font-medium bg-[#1F6FEB] text-white transition-all cursor-pointer">High</button>
+            <button type="button" data-level="extra_high" onclick="changeThinkingLevel('extra_high')" title="Extra High (XHigh) thinking" class="thinking-btn px-2 py-0.5 rounded text-xs font-medium text-[#8B949E] hover:text-[#F0F6FC] transition-all cursor-pointer hidden">XHigh</button>
+          </div>
+        </div>
+
+        <button type="button" id="btn-keep-thoughts-open" onclick="toggleKeepThoughtsOpen()" title="Keep thought steps expanded after reasoning completes" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium text-[#8B949E] bg-[#080A0F] hover:text-[#F0F6FC] border border-[#21262D] transition-all cursor-pointer shrink-0">
+          <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+          <span>Keep Thoughts Open</span>
+        </button>
+
+        <div class="hidden xl:flex items-center gap-2 text-[11.5px] font-mono tabular-nums text-[#8B949E] whitespace-nowrap truncate" title="Live session token &amp; compaction telemetry">
+          <div class="w-14 h-1.5 rounded-full bg-[#161B22] border border-[#21262D] overflow-hidden shrink-0">
+            <div id="token-bar-fill" class="h-full bg-[#388BFD] transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <span id="usage-badge">Prompt: 0/90k · Total: 0 (0% cached) · Compactions: 0</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" class="argon-toolbar-button" data-argon-preview-trigger aria-controls="argon-preview" aria-expanded="false">Anteprime</button>
+        <button type="button" id="btn-simulate" onclick="simulateArgonTurn()" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-md text-xs font-semibold text-[#79C0FF] bg-[#1F6FEB]/15 hover:bg-[#1F6FEB]/25 border border-[#388BFD]/40 transition-all cursor-pointer disabled:opacity-50 whitespace-nowrap">
+          <i data-lucide="zap" class="w-3.5 h-3.5 text-[#58A6FF]"></i>
+          <span>Simulate Argon Turn</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Trajectory Timeline Stream -->
+    <main id="chat" class="flex-1 overflow-y-auto px-4 sm:px-8 py-6 space-y-5 relative scroll-smooth"></main>
+
+    <!-- Floating Jump to Latest Button -->
+    <button type="button" id="scroll-bottom-btn" onclick="scrollToBottom(true)" class="floating-pill fixed bottom-28 right-8 z-30 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold text-white bg-[#1F6FEB]/95 hover:bg-[#388BFD] border border-[#58A6FF]/60 shadow-lg cursor-pointer backdrop-blur-xs">
+      <span>↓ Jump to latest</span>
+    </button>
+
+    <!-- Pending Multimodal Attachments Bar -->
+    <div id="attachments-bar" class="hidden px-5 py-2 bg-[#0D1117] border-t border-[#1F242C] flex-wrap items-center gap-2.5 shrink-0"></div>
+
+    <!-- Composer Footer -->
+    <footer class="px-4 sm:px-6 py-2.5 bg-[#0D1117] border-t border-[#1F242C] shrink-0">
+      <div class="max-w-4xl mx-auto relative">
+        <!-- Floating Slash Command Autocomplete Popup -->
+        <div id="slash-menu" class="hidden absolute bottom-full left-0 mb-2 w-full sm:w-[500px] z-40 rounded-lg bg-[#11161F] border border-[#30363D] shadow-2xl overflow-hidden animate-enter">
+          <div class="px-3 py-1.5 bg-[#0D1117] border-b border-[#21262D] flex items-center justify-between text-[11px] font-mono text-[#8B949E]">
+            <span>Antigravity Slash Workflows</span>
+            <span>↑↓ Navigate · Tab/Enter Select · Esc Close</span>
+          </div>
+          <div id="slash-menu-items" class="divide-y divide-[#21262D]/60"></div>
+        </div>
+
+        <!-- Quick-Action Mode Pills Bar -->
+        <div class="flex items-center justify-between gap-2 mb-2 overflow-x-auto">
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="text-[11px] font-mono text-[#6E7681] mr-0.5 hidden sm:inline">Modes:</span>
+            <button type="button" onclick="applySlashCommandPill('/grill-me')" title="Interview me on edge cases, parameters, and quantitative invariants before writing code" class="slash-pill inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11.5px] font-mono font-medium text-[#FFA657] bg-[#FFA657]/10 hover:bg-[#FFA657]/20 border border-[#FFA657]/30 cursor-pointer">
+              <span>🔥</span>
+              <span>/grill-me</span>
+              <span class="text-[10.5px] text-[#8B949E] font-sans hidden xl:inline">· Clarify</span>
+            </button>
+            <button type="button" onclick="applySlashCommandPill('/plan')" title="Inspect the codebase and draft a structured implementation &amp; verification plan without editing files yet" class="slash-pill inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11.5px] font-mono font-medium text-[#79C0FF] bg-[#388BFD]/10 hover:bg-[#388BFD]/20 border border-[#388BFD]/30 cursor-pointer">
+              <span>🗺️</span>
+              <span>/plan</span>
+              <span class="text-[10.5px] text-[#8B949E] font-sans hidden xl:inline">· Spec</span>
+            </button>
+            <button type="button" onclick="applySlashCommandPill('/goal')" title="Execute an objective autonomously with self-auditing until all completion criteria are verified" class="slash-pill inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11.5px] font-mono font-medium text-[#3FB950] bg-[#2EA043]/10 hover:bg-[#2EA043]/20 border border-[#2EA043]/30 cursor-pointer">
+              <span>🎯</span>
+              <span>/goal</span>
+              <span class="text-[10.5px] text-[#8B949E] font-sans hidden xl:inline">· Auto-Audit</span>
+            </button>
+            <button type="button" onclick="applySlashCommandPill('/boost')" title="3-Phase Deep Reasoning: Orchestrator Decomposition -> Isolated Subagents (deep_investigator &amp; deep_coder) -> Verification" class="slash-pill inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11.5px] font-mono font-medium text-[#39D353] bg-[#26A641]/10 hover:bg-[#26A641]/20 border border-[#39D353]/35 cursor-pointer">
+              <span>🚀</span>
+              <span>/boost</span>
+              <span class="text-[10.5px] text-[#8B949E] font-sans hidden md:inline">· 3-Phase Subagents</span>
+            </button>
+            <button type="button" onclick="applySlashCommandPill('/teamwork-preview')" title="Multi-Agent Swarm: Lead Architect -> Parallel Worker Subagents -> Independent Quant Auditor Critic" class="slash-pill inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11.5px] font-mono font-medium text-[#D2A8FF] bg-[#8957E5]/15 hover:bg-[#8957E5]/25 border border-[#BC8CFF]/35 cursor-pointer">
+              <span>🐝</span>
+              <span>/teamwork-preview</span>
+              <span class="text-[10.5px] text-[#8B949E] font-sans hidden md:inline">· Lead + Workers + Critic</span>
+            </button>
+          </div>
+          <span class="text-[11px] font-mono text-[#6E7681] hidden lg:inline shrink-0">Type <code class="text-[#8B949E]">/</code> for commands</span>
+        </div>
+
+        <div id="flow-voice-bar" class="hidden mb-2 px-3.5 py-2 rounded-lg border border-[#2EA043]/40 bg-[#0D1117] flex items-center gap-2.5 text-xs">
+          <span id="flow-voice-dot" class="w-2 h-2 rounded-full bg-[#3FB950] animate-pulse shrink-0"></span>
+          <button type="button" id="flow-mode-btn" onclick="toggleFlowMode()" title="Passa tra ⚡ Live 0ms (ChatGPT) e ✨ AI Flow" class="px-2 py-0.5 rounded bg-[#2EA043]/15 text-[#3FB950] border border-[#3FB950]/40 font-mono font-semibold text-[11px] cursor-pointer shrink-0">⚡ Live 0ms</button>
+          <select id="flow-lang-select" onchange="changeFlowLang(this.value)" title="Lingua dettatura Live (Alt+L per EN/IT)" class="px-1.5 py-0.5 rounded bg-[#161B22] text-[#E6EDF3] border border-[#30363D] font-mono text-[11px] cursor-pointer shrink-0 outline-none">
+            <option value="en-US">EN · English (US)</option>
+            <option value="it-IT">IT · Italiano</option>
+          </select>
+          <span id="flow-voice-timer" class="font-mono text-[#8B949E] shrink-0">0:00</span>
+          <div id="flow-voice-wave" class="flex items-center gap-0.5 h-5 px-1 shrink-0"></div>
+          <span id="flow-voice-status" class="flex-1 truncate text-[#C9D1D9] italic">Parla ora... (Alt+M fine · Esc annulla)</span>
+          <button type="button" id="flow-cancel-btn" onclick="cancelFlowDictation()" class="px-2 py-0.5 rounded bg-[#21262D] hover:bg-[#DA3633]/30 text-[#8B949E] hover:text-[#FFA198] border border-[#30363D] font-mono text-[11px] cursor-pointer shrink-0">✕ Esc</button>
+          <button type="button" id="flow-done-btn" onclick="finishFlowDictation(false)" class="px-2.5 py-0.5 rounded bg-[#2EA043] hover:bg-[#3FB950] text-white font-mono font-semibold text-[11px] cursor-pointer shrink-0">✓ Testo</button>
+          <button type="button" id="flow-send-btn" onclick="finishFlowDictation(true)" class="px-2 py-0.5 rounded bg-[#1F6FEB] hover:bg-[#388BFD] text-white font-mono text-[11px] cursor-pointer shrink-0">↵ Invia</button>
+        </div>
+
+        <div class="flex items-end gap-2.5">
+          <input type="file" id="file-input" multiple class="hidden">
+          <button type="button" id="attach-file-btn" onclick="document.getElementById('file-input').click()" title="Attach screenshot, image, PDF, CSV, or code file (or Ctrl+V / drag &amp; drop)" class="h-11 px-3 rounded-lg bg-[#161B22] hover:bg-[#21262D] text-[#C9D1D9] border border-[#30363D] flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50 shrink-0">
+            <i data-lucide="paperclip" class="w-4 h-4"></i>
+          </button>
+          <button type="button" id="flow-mic-btn" onclick="toggleFlowDictation()" title="Voice dictation (Alt+M / Ctrl+Shift+Space)" class="h-11 px-3 rounded-lg bg-[#161B22] hover:bg-[#21262D] text-[#C9D1D9] border border-[#30363D] flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50 shrink-0">
+            <i data-lucide="mic" class="w-4 h-4"></i>
+          </button>
+          <textarea id="prompt" rows="1" placeholder="Message Gemini 4 Argon — type / for commands, attach files, or press Alt+M for voice input" class="flex-1 bg-[#080A0F] text-sm text-[#E6EDF3] placeholder-[#6E7681] border border-[#30363D] focus:border-[#388BFD] focus:ring-2 focus:ring-[#388BFD]/15 rounded-lg px-3.5 py-2.5 min-h-[44px] max-h-[180px] resize-none focus:outline-none leading-relaxed transition-all"></textarea>
+          <button type="button" id="stop-btn" onclick="stopAgent()" class="hidden h-11 px-4 rounded-lg bg-[#DA3633] hover:bg-[#F85149] text-white font-semibold text-xs items-center gap-1.5 transition-all cursor-pointer shrink-0 shadow-xs">
+            <span>⏹ Stop</span>
+          </button>
+          <button type="button" id="send-btn" onclick="sendMsg()" class="h-11 px-5 rounded-lg bg-[#1F6FEB] hover:bg-[#388BFD] disabled:opacity-45 text-white font-semibold text-xs inline-flex items-center gap-1.5 transition-all cursor-pointer shrink-0 shadow-xs">
+            <i data-lucide="send" class="w-3.5 h-3.5"></i>
+            <span>Send</span>
+          </button>
+        </div>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<!-- Handoff Modal -->
+<div id="handoff-modal" onclick="if(event.target===this)closeHandoffModal()" class="modal-backdrop fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+  <div class="modal-card bg-[#11161F] border border-[#30363D] rounded-lg w-full max-w-4xl max-h-[88vh] flex flex-col shadow-2xl">
+    <div class="flex items-center justify-between px-5 py-3.5 border-b border-[#21262D]">
+      <div class="flex items-center gap-2.5">
+        <i data-lucide="file-text" class="w-4 h-4 text-[#58A6FF]"></i>
+        <h2 class="text-sm font-semibold text-[#F0F6FC]">handoff.md — One-Time Session Relay Context</h2>
+      </div>
+      <button type="button" onclick="closeHandoffModal()" class="text-[#8B949E] hover:text-[#F0F6FC] p-1 rounded hover:bg-[#21262D] cursor-pointer">✖</button>
+    </div>
+    <div class="p-4 flex-1 flex flex-col min-h-0">
+      <div class="text-xs text-[#8B949E] mb-2.5">
+        Edit your workspace relay instructions below. Attaching on Turn 1 injects <code class="text-[#79C0FF] font-mono">&lt;handoff_context&gt;</code> once without polluting subsequent turns.
+      </div>
+      <textarea id="handoff-editor" placeholder="Paste or write your handoff.md context here..." class="w-full h-[52vh] bg-[#080A0F] text-[#E6EDF3] border border-[#21262D] focus:border-[#388BFD] rounded-md p-3.5 font-mono text-xs leading-relaxed resize-none focus:outline-none"></textarea>
+    </div>
+    <div class="flex items-center justify-end gap-2.5 px-5 py-3 border-t border-[#21262D] bg-[#0D1117] rounded-b-lg">
+      <button type="button" onclick="closeHandoffModal()" class="px-3.5 py-1.5 rounded-md text-xs font-medium text-[#C9D1D9] bg-[#21262D] hover:bg-[#30363D] border border-[#30363D] cursor-pointer">Cancel</button>
+      <button type="button" onclick="saveHandoff()" class="px-4 py-1.5 rounded-md text-xs font-semibold text-white bg-[#1F6FEB] hover:bg-[#388BFD] cursor-pointer">Save handoff.md to Disk</button>
+    </div>
+  </div>
+</div>
+
+<!-- In-App Workspace File Viewer Modal (Improvement 2.2) -->
+<div id="file-viewer-modal" onclick="if(event.target===this)closeFileViewerModal()" class="modal-backdrop fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+  <div class="modal-card bg-[#0D1117] border border-[#30363D] rounded-lg w-full max-w-5xl h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+    <div class="flex items-center justify-between gap-3 px-4 py-3 border-b border-[#21262D] bg-[#11161F] shrink-0">
+      <div class="flex items-center gap-2 min-w-0">
+        <i data-lucide="file-code-2" class="w-4 h-4 text-[#58A6FF] shrink-0"></i>
+        <span id="file-viewer-name" class="font-mono text-xs font-semibold text-[#F0F6FC] truncate">file.py</span>
+        <span id="file-viewer-range" class="hidden px-1.5 py-0.5 rounded bg-[#1F6FEB]/20 border border-[#388BFD]/40 font-mono text-[10.5px] text-[#79C0FF] shrink-0"></span>
+        <span id="file-viewer-path" class="font-mono text-[11px] text-[#8B949E] truncate hidden md:inline"></span>
+        <span id="file-viewer-meta" class="font-mono text-[11px] text-[#6E7681] truncate hidden sm:inline"></span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="file-viewer-copy-btn" onclick="copyFileViewerContent()" class="px-2.5 py-1 rounded text-[11px] font-mono text-[#C9D1D9] bg-[#161B22] hover:bg-[#21262D] border border-[#30363D] cursor-pointer">Copy File</button>
+        <button type="button" onclick="closeFileViewerModal()" class="text-[#8B949E] hover:text-[#F0F6FC] p-1 rounded hover:bg-[#21262D] cursor-pointer">✖</button>
+      </div>
+    </div>
+    <div id="file-viewer-body" class="flex-1 overflow-auto bg-[#080A0F] py-2 font-mono text-xs"></div>
+  </div>
+</div>
+
+<!-- In-App Image Lightbox Modal (Improvement 2.3) -->
+<div id="image-lightbox-modal" onclick="if(event.target===this)closeImageLightbox()" class="modal-backdrop fixed inset-0 z-50 bg-black/85 backdrop-blur-xs flex flex-col items-center justify-center p-4">
+  <div class="modal-card relative max-w-[95vw] max-h-[90vh] flex flex-col items-center">
+    <img id="lightbox-img" src="" alt="Preview" class="max-w-[94vw] max-h-[82vh] object-contain rounded-lg border border-[#30363D] shadow-2xl bg-[#080A0F]">
+    <div class="mt-2.5 flex items-center gap-3 px-3.5 py-1.5 rounded-full bg-[#11161F]/90 border border-[#30363D] text-xs font-mono text-[#C9D1D9]">
+      <span id="lightbox-caption">image.png</span>
+      <button type="button" onclick="closeImageLightbox()" class="text-[#8B949E] hover:text-white cursor-pointer">Close (Esc)</button>
+    </div>
+  </div>
+</div>
+
+<script src="/argon_ui.js"></script>
+
+    <aside id="argon-preview" aria-labelledby="argon-preview-title" hidden>
+      <header class="argon-preview-header">
+        <h2 id="argon-preview-title">Anteprime</h2>
+        <button id="argon-preview-close" type="button" aria-label="Chiudi anteprime">×</button>
+      </header>
+      <nav class="argon-preview-nav" aria-label="Tipo di anteprima">
+        <button id="argon-preview-local" type="button" aria-pressed="true">Video locali</button>
+        <button id="argon-preview-gallery" type="button" aria-pressed="false">Stili Lemo-Opuscar</button>
+      </nav>
+      <div id="argon-preview-workspace">
+        <div id="argon-preview-player"></div>
+        <div class="argon-preview-list-header">
+          <h3>Video del workspace</h3>
+          <button id="argon-preview-refresh" type="button">Aggiorna</button>
+        </div>
+        <p id="argon-preview-status" role="status"></p>
+        <ul id="argon-preview-files"></ul>
+      </div>
+      <div id="argon-preview-site" hidden>
+        <a href="https://lemomo-ai.github.io/lemo-opuscar/" target="_blank" rel="noopener noreferrer">Apri galleria in una scheda ↗</a>
+      </div>
+    </aside>
+</body>
+</html>

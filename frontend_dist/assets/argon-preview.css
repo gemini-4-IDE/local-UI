@@ -1,0 +1,150 @@
+body { --argon-preview-width: clamp(360px, 38vw, 640px); }
+
+.argon-chat-column { container-type: inline-size; }
+
+.argon-chat-toolbar {
+  position: relative;
+  z-index: 30;
+  min-height: 3.5rem;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding: .55rem .9rem;
+  border-bottom: 1px solid #282830;
+  background: #101015;
+}
+
+.argon-workspace-label,
+.argon-toolbar-actions,
+.argon-toolbar-tokens,
+.argon-model-buttons {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+}
+
+.argon-workspace-label { min-width: 0; font-size: .85rem; }
+.argon-workspace-session {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #a1a1aa;
+  font-size: .76rem;
+}
+.argon-toolbar-actions { flex-shrink: 0; }
+.argon-toolbar-tokens { color: #a1a1aa; font-size: .72rem; white-space: nowrap; }
+.argon-token-track { width: 3rem; height: 4px; border-radius: 5px; background: #303039; }
+.argon-token-track > span { display: block; height: 100%; border-radius: inherit; background: #7dd3fc; }
+.argon-model-buttons { border: 1px solid #303039; border-radius: 10px; padding: .2rem; gap: .1rem; }
+.argon-model-buttons button { padding: .36rem .65rem; border-radius: 7px; color: #c4c4ce; font-size: .8rem; }
+.argon-model-buttons button[aria-pressed="true"] { background: #f1f1f4; color: #121218; }
+.argon-model-select { display: none; color-scheme: dark; max-width: 100%; }
+.argon-toolbar-button { white-space: nowrap; }
+.argon-toolbar-button[aria-expanded="true"] { background: #292c39; }
+.argon-toolbar-button:disabled, .argon-model-buttons button:disabled,
+.argon-model-select:disabled, #argon-preview button:disabled { opacity: .55; cursor: default; }
+.argon-chat-toolbar .ag-credits-popover { width: min(19rem, calc(100vw - 2rem)); }
+.argon-chat-toolbar .ag-credits-popover p { line-height: 1.5; }
+
+@container (max-width: 1020px) {
+  .argon-toolbar-tokens { display: none; }
+}
+
+@container (max-width: 670px) {
+  .argon-model-buttons { display: none; }
+  .argon-model-select { display: block; }
+}
+
+@container (max-width: 460px) {
+  .argon-chat-toolbar { flex-wrap: wrap; column-gap: .4rem; row-gap: .45rem; }
+  .argon-workspace-label { flex: 1; }
+  .argon-workspace-session { display: none; }
+  .argon-toolbar-actions { margin-left: auto; }
+  .argon-model-select { width: 100%; order: 1; }
+}
+
+#argon-preview button,
+.argon-toolbar-button,
+.argon-model-select {
+  border: 1px solid #303039;
+  border-radius: 8px;
+  background: #1b1b23;
+  color: #eeeef2;
+  padding: .4rem .7rem;
+  font-size: .82rem;
+  cursor: pointer;
+}
+
+#argon-preview button:hover,
+.argon-toolbar-button:hover,
+#argon-preview button[aria-pressed="true"] { background: #292c39; }
+
+#argon-preview button:focus-visible,
+#argon-preview a:focus-visible,
+.argon-toolbar-button:focus-visible,
+.argon-model-select:focus-visible,
+.argon-model-buttons button:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 2px; }
+
+#argon-preview {
+  position: fixed;
+  inset: 0 0 0 auto;
+  z-index: 45;
+  width: var(--argon-preview-width);
+  display: flex;
+  flex-direction: column;
+  background: #111115;
+  color: #eeeef2;
+  border-left: 1px solid #303039;
+}
+
+#argon-preview [hidden],
+#argon-preview[hidden] { display: none; }
+
+.argon-preview-header,
+.argon-preview-nav,
+.argon-preview-list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem;
+}
+
+.argon-preview-header,
+.argon-preview-nav { padding: .7rem 1rem; border-bottom: 1px solid #292930; }
+.argon-preview-header h2 { font-size: 1rem; font-weight: 650; }
+.argon-preview-nav { justify-content: flex-start; flex-wrap: wrap; }
+.argon-preview-list-header h3 { font-size: .86rem; font-weight: 600; }
+
+#argon-preview-workspace { min-height: 0; overflow: auto; padding: 1rem; }
+#argon-preview-player:empty { display: none; }
+#argon-preview-player { margin-bottom: 1rem; }
+#argon-preview-player video,
+#argon-preview-player img {
+  display: block;
+  width: 100%;
+  max-height: 55vh;
+  object-fit: contain;
+  background: #08080a;
+  border-radius: 8px;
+}
+
+#argon-preview-player p,
+#argon-preview-status { margin-top: .5rem; overflow-wrap: anywhere; font-size: .8rem; color: #b9b9c7; }
+#argon-preview-files { display: grid; gap: .45rem; margin-top: .55rem; }
+#argon-preview-files button { width: 100%; text-align: left; overflow-wrap: anywhere; }
+#argon-preview-files small { display: block; margin-top: .2rem; color: #b9b9c7; }
+
+#argon-preview-site { min-height: 0; flex: 1; display: flex; flex-direction: column; }
+#argon-preview-site a { padding: .65rem 1rem; color: #a4ddfe; font-size: .8rem; }
+#argon-preview-site iframe { border: 0; width: 100%; flex: 1; background: #111115; }
+
+@media (min-width: 1050px) {
+  body.argon-preview-open #root { width: calc(100% - var(--argon-preview-width)); }
+  body.argon-preview-open #root > div { width: 100%; }
+}
+
+@media (max-width: 650px) {
+  #argon-preview { width: 100%; }
+}
