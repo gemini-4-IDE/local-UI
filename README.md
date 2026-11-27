@@ -99,6 +99,5 @@ The server starts at `http://127.0.0.1:8000` and opens a browser tab automatical
 
 ---
 
-## License
-
-Private — internal use only.
+## Disclaimer
+This is an independent experimental project created for educational and testing purposes. It is not affiliated with, endorsed by, or sponsored by Google. "Gemini", "Vertex AI", and "Google Cloud" are trademarks of Google LLC.
